@@ -1,0 +1,35 @@
+{
+  "titulo": "Observatorio NiNi - Cabecera Municipal de Pasto (2020-2024)",
+  "prevalencia_total": 0.348,
+  "prevalencia_mujeres": 0.429,
+  "prevalencia_hombres": 0.332,
+  "por_anio": {
+    "2020": 0.410,
+    "2021": 0.467,
+    "2022": 0.316,
+    "2023": 0.320,
+    "2024": 0.315
+  },
+  "por_edad": {
+    "14-17": 0.106,
+    "18-21": 0.290,
+    "22-24": 0.394,
+    "25-28": 0.562
+  },
+  "por_nivel": {
+    "Ninguno": 1.0,
+    "Primaria": 0.727,
+    "Media": 0.202,
+    "Técnica": 0.570,
+    "Superior": 0.234
+  },
+  "efectos_marginales": {
+    "nivel_bajo": 0.382,
+    "nivel_alto": 0.016,
+    "mujer": 0.025,
+    "edad": 0.031,
+    "casado": 0.139,
+    "ninos_hogar": 0.097
+  },
+  "notas": "Resultados basados en modelos LPM, Logit y Probit con ponderación FEX_C y errores cluster."
+}
