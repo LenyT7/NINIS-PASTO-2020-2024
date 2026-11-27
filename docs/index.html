@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observatorio NiNi - Pasto</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header>
+    <h1>Observatorio NiNi - Pasto</h1>
+    <p>Jóvenes de 14 a 28 años que no estudian ni trabajan | Cabecera municipal | 2020-2024</p>
+  </header>
+
+  <section class="metricas">
+    <div class="card" id="prev-total">Prevalencia total: --</div>
+    <div class="card" id="prev-mujeres">Mujeres: --</div>
+    <div class="card" id="prev-hombres">Hombres: --</div>
+  </section>
+
+  <section>
+    <h2>Prevalencia por Año</h2>
+    <div id="grafico-anio"></div>
+  </section>
+
+  <section>
+    <h2>Efectos Marginales (puntos porcentuales)</h2>
+    <div id="grafico-efectos"></div>
+  </section>
+
+  <section>
+    <h2>Simulador de Política</h2>
+    <label>Edad: <input type="range" id="edad" min="14" max="28" value="22"></label>
+    <span id="edad-valor">22</span><br>
+    <label><input type="checkbox" id="mujer" checked> Es mujer</label><br>
+    <label><input type="checkbox" id="casado"> Casado / unión libre</label><br>
+    <label><input type="checkbox" id="ninos"> Niños en el hogar</label><br>
+    <label>Nivel educativo:
+      <select id="nivel">
+        <option value="bajo">Bajo</option>
+        <option value="medio" selected>Medio</option>
+        <option value="alto">Alto</option>
+      </select>
+    </label>
+    <h3>Probabilidad estimada: <span id="probabilidad">--</span></h3>
+  </section>
+
+  <footer>
+    <p>Observatorio NiNi - Pasto | Datos: GEIH-DANE 2020-2024</p>
+  </footer>
+
+  <script>
+    // Cargar datos
+    fetch('datos.json')
+      .then(r => r.json())
+      .then(data => {
+        // Métricas
+        document.getElementById('prev-total').textContent = `Prevalencia total: ${(data.prevalencia_total*100).toFixed(1)}%`;
+        document.getElementById('prev-mujeres').textContent = `Mujeres: ${(data.prevalencia_mujeres*100).toFixed(1)}%`;
+        document.getElementById('prev-hombres').textContent = `Hombres: ${(data.prevalencia_hombres*100).toFixed(1)}%`;
+
+        // Gráfico por año
+        const anios = Object.keys(data.por_anio);
+        const valores = Object.values(data.por_anio);
+        Plotly.newPlot('grafico-anio', [{
+          x: anios,
+          y: valores,
+          type: 'bar',
+          marker: {color: '#1f4e79'}
+        }], {yaxis: {tickformat: '.0%'}});
+
+        // Gráfico de efectos
+        const efectos = data.efectos_marginales;
+        Plotly.newPlot('grafico-efectos', [{
+          x: Object.values(efectos).map(v => v*100),
+          y: Object.keys(efectos),
+          type: 'bar',
+          orientation: 'h',
+          marker: {color: '#c0392b'}
+        }], {xaxis: {title: 'Puntos porcentuales'}});
+
+        // Simulador
+        function actualizarSimulador() {
+          let prob = 0.35;
+          const nivel = document.getElementById('nivel').value;
+          if (nivel === 'bajo') prob += 0.38;
+          if (nivel === 'alto') prob += 0.02;
+          if (document.getElementById('mujer').checked) prob += 0.025;
+          if (document.getElementById('casado').checked) prob += 0.14;
+          if (document.getElementById('ninos').checked) prob += 0.10;
+          const edad = parseInt(document.getElementById('edad').value);
+          prob += (edad - 21) * 0.031;
+          prob = Math.max(0.05, Math.min(0.95, prob));
+          document.getElementById('probabilidad').textContent = (prob*100).toFixed(1) + '%';
+          document.getElementById('edad-valor').textContent = edad;
+        }
+
+        document.querySelectorAll('input, select').forEach(el => {
+          el.addEventListener('input', actualizarSimulador);
+        });
+        actualizarSimulador();
+      });
+  </script>
+</body>
+</html>
