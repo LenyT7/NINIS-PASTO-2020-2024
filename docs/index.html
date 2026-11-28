@@ -38,27 +38,29 @@
     <h2>Efectos Marginales (puntos porcentuales)</h2>
     <div id="grafico-efectos"></div>
   </section>
-<section>
-  <h2>Metodologías</h2>
-  <p>Se estimaron tres modelos de elección discreta sobre la misma muestra ponderada (factor de expansión FEX_C) con errores estándar clusterizados por hogar:</p>
-  
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">
-    <div style="background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #1f4e79;">
-      <h3 style="margin-top:0; color:#1f4e79;">1. Modelo de Probabilidad Lineal (LPM)</h3>
-      <p>Estimado por Mínimos Cuadrados Ordinarios. Los coeficientes se interpretan directamente como efectos marginales (puntos porcentuales).</p>
-    </div>
-    <div style="background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #c0392b;">
-      <h3 style="margin-top:0; color:#c0392b;">2. Modelo Logit</h3>
-      <p>Modelo de elección discreta con función logística. Se reportan los efectos marginales promedio (AME).</p>
-    </div>
-    <div style="background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #27ae60;">
-      <h3 style="margin-top:0; color:#27ae60;">3. Modelo Probit</h3>
-      <p>Modelo de elección discreta con función de distribución normal acumulada. También se reportan los AME para comparación.</p>
-    </div>
-  </div>
 
-  <p style="margin-top:20px;"><strong>Controles incluidos:</strong> sexo, edad (lineal y cuadrática), nivel educativo, año, estado civil (casado/unión libre) y presencia de niños pequeños en el hogar.</p>
-</section>
+  <section>
+    <h2>Metodologías</h2>
+    <p>Se estimaron tres modelos de elección discreta sobre la misma muestra ponderada (factor de expansión FEX_C) con errores estándar clusterizados por hogar:</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">
+      <div style="background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #1f4e79;">
+        <h3 style="margin-top:0; color:#1f4e79;">1. Modelo de Probabilidad Lineal (LPM)</h3>
+        <p>Estimado por Mínimos Cuadrados Ordinarios. Los coeficientes se interpretan directamente como efectos marginales (puntos porcentuales).</p>
+      </div>
+      <div style="background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #c0392b;">
+        <h3 style="margin-top:0; color:#c0392b;">2. Modelo Logit</h3>
+        <p>Modelo de elección discreta con función logística. Se reportan los efectos marginales promedio (AME).</p>
+      </div>
+      <div style="background:#f8f9fa; padding:20px; border-radius:10px; border-left:4px solid #27ae60;">
+        <h3 style="margin-top:0; color:#27ae60;">3. Modelo Probit</h3>
+        <p>Modelo de elección discreta con función de distribución normal acumulada. También se reportan los AME para comparación.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:20px;"><strong>Controles incluidos:</strong> sexo, edad (lineal y cuadrática), nivel educativo, año, estado civil (casado/unión libre) y presencia de niños pequeños en el hogar.</p>
+  </section>
+
   <section>
     <h2>Simulador de Política</h2>
     <p>Modifica las características de un joven y observa cómo cambia la probabilidad estimada de ser NiNi.</p>
@@ -96,12 +98,10 @@
     fetch('datos.json')
       .then(r => r.json())
       .then(data => {
-        // Métricas
         document.getElementById('prev-total').textContent = `Prevalencia total: ${(data.prevalencia_total*100).toFixed(1)}%`;
         document.getElementById('prev-mujeres').textContent = `Mujeres: ${(data.prevalencia_mujeres*100).toFixed(1)}%`;
         document.getElementById('prev-hombres').textContent = `Hombres: ${(data.prevalencia_hombres*100).toFixed(1)}%`;
 
-        // Gráfico por año
         Plotly.newPlot('grafico-anio', [{
           x: Object.keys(data.por_anio),
           y: Object.values(data.por_anio),
@@ -109,7 +109,6 @@
           marker: {color: '#1f4e79'}
         }], {yaxis: {tickformat: '.0%'}, margin: {t: 20}});
 
-        // Gráfico por edad
         Plotly.newPlot('grafico-edad', [{
           x: Object.keys(data.por_edad),
           y: Object.values(data.por_edad),
@@ -117,7 +116,6 @@
           marker: {color: '#c0392b'}
         }], {yaxis: {tickformat: '.0%'}, margin: {t: 20}});
 
-        // Gráfico por nivel educativo
         Plotly.newPlot('grafico-nivel', [{
           x: Object.keys(data.por_nivel),
           y: Object.values(data.por_nivel),
@@ -125,7 +123,6 @@
           marker: {color: '#27ae60'}
         }], {yaxis: {tickformat: '.0%'}, margin: {t: 20}});
 
-        // Gráfico de efectos
         Plotly.newPlot('grafico-efectos', [{
           x: Object.values(data.efectos_marginales).map(v => +(v*100).toFixed(1)),
           y: Object.keys(data.efectos_marginales),
@@ -134,7 +131,6 @@
           marker: {color: '#8e44ad'}
         }], {xaxis: {title: 'Puntos porcentuales'}, margin: {l: 120, t: 20}});
 
-        // Simulador mejorado
         function actualizarSimulador() {
           let prob = 0.35;
           const nivel = document.getElementById('nivel').value;
@@ -166,6 +162,19 @@
   </script>
 </body>
 </html>
+
+ 
+      
+       
+ 
+    
+         
+        
+         
+
+          
+    
+
   
    
   
