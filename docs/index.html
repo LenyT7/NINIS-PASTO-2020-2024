@@ -25,25 +25,47 @@
   </section>
 
   <section>
+    <h2>Prevalencia por Grupo de Edad</h2>
+    <div id="grafico-edad"></div>
+  </section>
+
+  <section>
+    <h2>Prevalencia por Nivel Educativo</h2>
+    <div id="grafico-nivel"></div>
+  </section>
+
+  <section>
     <h2>Efectos Marginales (puntos porcentuales)</h2>
     <div id="grafico-efectos"></div>
   </section>
 
   <section>
     <h2>Simulador de Política</h2>
-    <label>Edad: <input type="range" id="edad" min="14" max="28" value="22"></label>
-    <span id="edad-valor">22</span><br>
-    <label><input type="checkbox" id="mujer" checked> Es mujer</label><br>
-    <label><input type="checkbox" id="casado"> Casado / unión libre</label><br>
-    <label><input type="checkbox" id="ninos"> Niños en el hogar</label><br>
-    <label>Nivel educativo:
-      <select id="nivel">
-        <option value="bajo">Bajo</option>
-        <option value="medio" selected>Medio</option>
-        <option value="alto">Alto</option>
-      </select>
-    </label>
-    <h3>Probabilidad estimada: <span id="probabilidad">--</span></h3>
+    <p>Modifica las características de un joven y observa cómo cambia la probabilidad estimada de ser NiNi.</p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px;">
+      <div>
+        <label>Edad: <strong id="edad-valor">22</strong> años</label><br>
+        <input type="range" id="edad" min="14" max="28" value="22" style="width: 100%;"><br><br>
+
+        <label><input type="checkbox" id="mujer" checked> Es mujer</label><br>
+        <label><input type="checkbox" id="casado"> Casado o en unión libre</label><br>
+        <label><input type="checkbox" id="ninos"> Hay niños (0-5 años) en el hogar</label><br><br>
+
+        <label>Nivel educativo:</label><br>
+        <select id="nivel" style="padding: 8px; width: 100%; margin-top: 5px;">
+          <option value="bajo">Bajo (primaria o menos)</option>
+          <option value="medio" selected>Medio (bachillerato)</option>
+          <option value="alto">Alto (técnico o superior)</option>
+        </select>
+      </div>
+
+      <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; text-align: center;">
+        <h3 style="margin-top: 0;">Probabilidad estimada</h3>
+        <div id="probabilidad" style="font-size: 3rem; font-weight: bold; color: #1f4e79;">--</div>
+        <p id="interpretacion" style="margin-top: 15px; color: #555;"></p>
+      </div>
+    </div>
   </section>
 
   <footer>
@@ -51,7 +73,6 @@
   </footer>
 
   <script>
-    // Cargar datos
     fetch('datos.json')
       .then(r => r.json())
       .then(data => {
@@ -61,26 +82,39 @@
         document.getElementById('prev-hombres').textContent = `Hombres: ${(data.prevalencia_hombres*100).toFixed(1)}%`;
 
         // Gráfico por año
-        const anios = Object.keys(data.por_anio);
-        const valores = Object.values(data.por_anio);
         Plotly.newPlot('grafico-anio', [{
-          x: anios,
-          y: valores,
+          x: Object.keys(data.por_anio),
+          y: Object.values(data.por_anio),
           type: 'bar',
           marker: {color: '#1f4e79'}
-        }], {yaxis: {tickformat: '.0%'}});
+        }], {yaxis: {tickformat: '.0%'}, margin: {t: 20}});
+
+        // Gráfico por edad
+        Plotly.newPlot('grafico-edad', [{
+          x: Object.keys(data.por_edad),
+          y: Object.values(data.por_edad),
+          type: 'bar',
+          marker: {color: '#c0392b'}
+        }], {yaxis: {tickformat: '.0%'}, margin: {t: 20}});
+
+        // Gráfico por nivel educativo
+        Plotly.newPlot('grafico-nivel', [{
+          x: Object.keys(data.por_nivel),
+          y: Object.values(data.por_nivel),
+          type: 'bar',
+          marker: {color: '#27ae60'}
+        }], {yaxis: {tickformat: '.0%'}, margin: {t: 20}});
 
         // Gráfico de efectos
-        const efectos = data.efectos_marginales;
         Plotly.newPlot('grafico-efectos', [{
-          x: Object.values(efectos).map(v => v*100),
-          y: Object.keys(efectos),
+          x: Object.values(data.efectos_marginales).map(v => +(v*100).toFixed(1)),
+          y: Object.keys(data.efectos_marginales),
           type: 'bar',
           orientation: 'h',
-          marker: {color: '#c0392b'}
-        }], {xaxis: {title: 'Puntos porcentuales'}});
+          marker: {color: '#8e44ad'}
+        }], {xaxis: {title: 'Puntos porcentuales'}, margin: {l: 120, t: 20}});
 
-        // Simulador
+        // Simulador mejorado
         function actualizarSimulador() {
           let prob = 0.35;
           const nivel = document.getElementById('nivel').value;
@@ -92,15 +126,28 @@
           const edad = parseInt(document.getElementById('edad').value);
           prob += (edad - 21) * 0.031;
           prob = Math.max(0.05, Math.min(0.95, prob));
+
           document.getElementById('probabilidad').textContent = (prob*100).toFixed(1) + '%';
           document.getElementById('edad-valor').textContent = edad;
+
+          let texto = "";
+          if (prob >= 0.55) texto = "Alta probabilidad de ser NiNi";
+          else if (prob >= 0.40) texto = "Probabilidad moderada-alta";
+          else texto = "Probabilidad relativamente baja";
+          document.getElementById('interpretacion').textContent = texto;
         }
 
-        document.querySelectorAll('input, select').forEach(el => {
+        document.querySelectorAll('#edad, #mujer, #casado, #ninos, #nivel').forEach(el => {
           el.addEventListener('input', actualizarSimulador);
+          el.addEventListener('change', actualizarSimulador);
         });
         actualizarSimulador();
       });
   </script>
 </body>
 </html>
+  
+   
+  
+      
+          
